@@ -1,33 +1,243 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>When can I take my pension: a plain words SIPP screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    /* Design: the master template (automation/components/templates/design), Astryx core tokens, Figtree.
+       Fidelity International blue (sampled from its logo, #035a90) is the one accent. The phone keeps a light app look. */
+    :root {
+      --font: "Figtree", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --bg: #f1f4f7; --surface: #fff; --surface-2: #e9eef2; --line: rgba(5, 54, 89, .1); --line-strong: #ccd3db;
+      --text: #0a1317; --text-2: #445564; --text-3: #5f6f7d;
+      --accent: #035a90; --accent-ink: #fff; --accent-soft: #e1eef7;
+      --pos: #0d7a24; --pos-soft: #dff2e3; --warn: #753f07; --warn-soft: #fbf0d0; --neg: #b3112e; --neg-soft: #fbe5e6;
+      --today: #a4b0bc; --gain: #0d8626; --track: #e1e6eb; --focus: #0064e0;
+      --stage: #0a1317; --on-stage: #fff; --on-stage-2: rgba(255, 255, 255, .64); --stage-line: rgba(255, 255, 255, .14); --stage-accent: #7cc0ec;
+      --shadow-low: 0 1px 1px rgba(0, 0, 0, .1), 0 2px 8px rgba(0, 0, 0, .1);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .1), 0 2px 12px rgba(0, 0, 0, .1);
+      --shadow-device: 0 12px 24px rgba(0, 0, 0, .2), 0 40px 80px rgba(0, 0, 0, .35);
+      --r-inner: 8px; --r-el: 12px; --r-con: 16px;
+      --panel: var(--surface);
+    }
+    [data-theme="dark"] {
+      --bg: #111112; --surface: #1f1f22; --surface-2: #28292c; --line: rgba(242, 244, 246, .1); --line-strong: #494d53;
+      --text: #dfe2e5; --text-2: #b0b5bb; --text-3: #8f959d;
+      --accent: #4ea3dc; --accent-ink: #06121b; --accent-soft: #14283a;
+      --pos: #5cc08f; --pos-soft: #16291e; --warn: #f2c00b; --warn-soft: #2e2711; --neg: #ff8a93; --neg-soft: #3a1d20;
+      --today: #6f747c; --gain: #3fae6a; --track: #2c2e33; --focus: #3e9efb;
+      --stage: #000; --shadow-low: 0 1px 1px rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .2);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .2), 0 2px 12px rgba(0, 0, 0, .2);
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/20px var(--font); }
+    button, select, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+    svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+    .mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+    .topbar h1 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0; }
+    .topbar .sub { color: var(--text-2); font-size: 12px; padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .topbar .actions { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+    .btn:hover { background: var(--surface-2); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-accent:hover { background: var(--accent); filter: brightness(1.08); }
+
+    .switch { position: relative; width: 32px; height: 18px; border-radius: 9px; border: 0; padding: 0; background: var(--track); cursor: pointer; flex: none; }
+    .switch .knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .175s cubic-bezier(.24, 1, .4, 1); }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"] .knob { transform: translateX(14px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+
+    .stage { background: var(--stage); color: var(--on-stage); }
+    .stage .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 660px); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 4px 12px; border: 1px solid var(--stage-line); border-radius: 99px; font-size: 12px; color: var(--on-stage-2); }
+    .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--stage-accent); }
+    .headline { font-size: 42px; line-height: 52px; font-weight: 400; letter-spacing: -.02em; margin: 0 0 24px; max-width: 560px; }
+    .stat { display: flex; align-items: center; gap: 14px; margin: 0; }
+    .stat b { font-size: 42px; line-height: 52px; font-weight: 400; letter-spacing: -.02em; color: var(--stage-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat span { font-size: 14px; color: var(--on-stage); font-weight: 500; }
+    .stat small { display: block; font-size: 12px; color: var(--on-stage-2); font-weight: 400; }
+
+    .story { background: var(--surface); color: var(--text); border-radius: var(--r-con); box-shadow: var(--shadow-med); padding: 20px 24px; display: grid; gap: 16px; }
+    .flow-row { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: start; }
+    .flow-row + .flow-row { border-top: 1px solid var(--line); padding-top: 16px; }
+    .flow-label { font-size: 12px; font-weight: 600; color: var(--text-2); padding-top: 4px; }
+    .flow-label.fix { color: var(--pos); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 12px; }
+    .flow li { position: relative; padding: 30px 12px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; flex: 1 1 0; min-width: 88px; max-width: 150px; }
+    .flow li::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); z-index: 1; }
+    .flow li::after { content: ""; position: absolute; top: 11px; left: 30px; right: 6px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+    .flow li:last-child::after { display: none; }
+    .flow li.bad { color: var(--neg); } .flow li.bad::before { border-color: var(--neg); background: var(--neg-soft); }
+    .flow li.bad::after { background: var(--neg); opacity: .5; }
+    .flow li.new { font-weight: 600; } .flow li.new::before { background: var(--text); border-color: var(--text); }
+    .flow li.good { color: var(--pos); font-weight: 600; } .flow li.good::before { background: var(--pos); border-color: var(--pos); }
+    .flow-note { margin: 0 0 0 64px; font-size: 12px; color: var(--text-2); }
+
+    .switchbar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 32px 0 24px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; }
+    .viewswitch .side { color: var(--text-2); cursor: pointer; }
+    .viewswitch .side.on { color: var(--text); font-weight: 600; }
+    .live { margin: 0; font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+    .live b { color: var(--text); font-weight: 500; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gain); box-shadow: 0 0 0 4px var(--pos-soft); }
+    .tagline { font-size: 12px; font-weight: 600; color: var(--text-2); margin: 0 0 8px; }
+
+    /* Customer view: the phone first, the sample customer and the next step beside it */
+    .cust { display: grid; grid-template-columns: 376px minmax(0, 440px); gap: 56px; align-items: start; padding-bottom: 56px; }
+    .cust .phone { order: -1; box-shadow: var(--shadow-device); }
+    .scenario { padding-top: 8px; display: grid; gap: 16px; }
+    .lbl { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 600; }
+    .seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 9px; padding: 2px; gap: 2px; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 7px; color: var(--text-2); }
+    .seg input:checked + label { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .05); }
+    .seg input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
+    select { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 10px; font-size: 14px; width: 100%; }
+    .facts { display: grid; grid-template-columns: 130px 1fr; margin: 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); padding: 4px 16px; }
+    .facts dt, .facts dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .facts dt:nth-last-of-type(1), .facts dd:nth-last-of-type(1) { border-bottom: 0; }
+    .facts dt { color: var(--text-2); font-size: 12px; }
+    .howto { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); box-shadow: var(--shadow-low); padding: 14px 16px; font-size: 15px; font-weight: 500; min-height: 92px; }
+    .howto b { display: block; font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 2px; }
+
+    /* Phone: always a light app look in Fidelity blue */
+    .phone { --p-bg: #f3f5f7; --p-card: #fff; --p-text: #1b2631; --p-text2: #5c6873; --p-line: #e3e7eb; --p-blue: #035a90; --p-blue-bg: #e6f0f7;
+      --p-green: #1a7a3a; --p-green-bg: #e6f3ea; --p-amber: #7a4d00; --p-amber-bg: #fcf1db; --p-red: #b3261e; --p-red-bg: #fbe9e7;
+      position: relative; width: 360px; height: 720px; border: 8px solid #0d0d0f; border-radius: 36px; background: var(--p-bg); color: var(--p-text); overflow: hidden; display: flex; flex-direction: column; }
+    .ph-status { display: flex; justify-content: space-between; padding: 8px 20px 4px; font-size: 12px; font-weight: 600; background: #fff; }
+    .ph-bar { display: flex; align-items: center; gap: 10px; padding: 8px 16px 10px; background: #fff; border-bottom: 1px solid var(--p-line); }
+    .app-logo { height: 24px; width: auto; display: block; }
+    .ph-bar .restart { margin-left: auto; background: none; border: 0; color: var(--p-text2); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 4px; }
+    .ph-title { padding: 12px 16px 0; font-size: 18px; font-weight: 600; color: var(--p-text); }
+    .screen { flex: 1; overflow-y: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .ph-nav { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--p-line); padding: 8px 0 10px; font-size: 11px; color: var(--p-text2); text-align: center; }
+    .ph-nav .on { color: var(--p-blue); font-weight: 600; }
+    .card { background: var(--p-card); border-radius: 10px; padding: 12px 14px; border: 1px solid var(--p-line); }
+    .card h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+    .muted { color: var(--p-text2); font-size: 12px; line-height: 17px; }
+    .big { font-size: 24px; line-height: 30px; font-weight: 600; color: var(--p-blue); margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 6px; }
+    .pill.blue { background: var(--p-blue-bg); color: var(--p-blue); }
+    .pill.green { background: var(--p-green-bg); color: var(--p-green); }
+    .pill.amber { background: var(--p-amber-bg); color: var(--p-amber); }
+    .pill.red { background: var(--p-red-bg); color: var(--p-red); }
+    .note { display: flex; gap: 8px; background: var(--p-amber-bg); color: var(--p-amber); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 17px; margin-top: 8px; }
+    .rows { display: grid; grid-template-columns: 1fr auto; font-size: 13px; }
+    .rows span { padding: 8px 0; border-bottom: 1px solid var(--p-line); }
+    .rows span:nth-last-child(-n+2) { border-bottom: 0; }
+    .rows .v { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+    .can { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+    .can li { display: flex; gap: 8px; align-items: center; }
+    .can .y { color: var(--p-green); } .can .n { color: var(--p-red); }
+    .cta { width: 100%; border: 0; border-radius: 6px; background: var(--p-blue); color: #fff; font-weight: 600; font-size: 15px; padding: 11px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .cta.ghost { background: #fff; color: var(--p-blue); border: 1px solid var(--p-blue); }
+    .cta:disabled { background: #e4e7ea; color: #8a949c; cursor: not-allowed; }
+    .txtbtn { background: none; border: 0; color: var(--p-blue); font-weight: 600; font-size: 13px; padding: 8px; cursor: pointer; }
+    .pulse { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(3, 90, 144, 0); } 50% { box-shadow: 0 0 0 5px rgba(3, 90, 144, .28); } }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 2px solid var(--p-blue); } .switch .knob { transition: none; } }
+    .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .32); display: flex; align-items: flex-end; }
+    .sheet { width: 100%; background: #fff; border-radius: 16px 16px 0 0; padding: 8px 16px 16px; display: grid; gap: 10px; }
+    .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: #d9dde1; margin: 0 auto 4px; }
+    .sheet h3 { margin: 0; font-size: 16px; }
+    .slot { display: flex; align-items: center; gap: 10px; border: 1px solid var(--p-line); border-radius: 8px; padding: 10px 12px; font-size: 14px; cursor: pointer; }
+    .slot:has(input:checked) { border-color: var(--p-blue); background: var(--p-blue-bg); }
+    .slot input { accent-color: var(--p-blue); margin: 0; }
+    .tick { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; margin: 6px auto; }
+    .tick.ok { background: var(--p-green); color: #fff; } .tick.bad { background: var(--p-red-bg); color: var(--p-red); }
+    .tick svg.i { width: 22px; height: 22px; }
+    .center { text-align: center; }
+    .legacy .rows span { font-size: 12px; }
+
+    /* Team view */
+    .team { padding-bottom: 56px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .team > * { min-width: 0; }
+    .team .side-col { position: sticky; top: 16px; }
+    .team .main-col { display: grid; gap: 24px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-con); padding: 0 20px 20px; }
+    .panel-h { display: flex; align-items: baseline; gap: 12px; padding: 16px 0 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .panel-h h2 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0; }
+    .panel-h .meta { color: var(--text-2); font-size: 12px; }
+    .panel-b { padding: 16px 0 0; }
+    fieldset { border: 0; margin: 0 0 16px; padding: 0; }
+    legend { font-size: 12px; color: var(--text-2); margin-bottom: 6px; padding: 0; font-weight: 600; }
+    .chips { display: grid; gap: 6px; }
+    .chips label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+    .chips input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+    .metrics { display: grid; border-top: 1px solid var(--line); }
+    .metric { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: baseline; }
+    .metric:last-child { border-bottom: 0; }
+    .metric b { font-size: 24px; line-height: 32px; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .metric b.up { color: var(--pos); }
+    .metric span { font-size: 12px; color: var(--text-2); }
+    .src-note { font-size: 12px; color: var(--text-2); margin: 12px 0 0; }
+    .bars { display: grid; gap: 14px; }
+    .bar-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 12px; align-items: center; font-size: 13px; }
+    .bar-row .name small { display: block; color: var(--text-2); font-size: 11px; }
+    .bar { display: grid; gap: 3px; }
+    .bar i { display: block; height: 12px; border-radius: 0 4px 4px 0; min-width: 2px; }
+    .bar .t { background: var(--today); } .bar .p { background: var(--accent); }
+    .bar-lab { grid-column: 2; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .bar-row.off { opacity: .45; }
+    .key { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); margin-bottom: 14px; flex-wrap: wrap; }
+    .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { height: 38px; padding: 0 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--surface-2); font-weight: 600; font-size: 12px; color: var(--text-2); }
+    th.n, td.n { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.hl td { font-weight: 600; }
+    .verify ul { margin: 0; padding-left: 18px; }
+    .verify li { margin-bottom: 6px; }
+    .verify a { color: var(--accent); text-underline-offset: 2px; }
+    .verify p { margin: 0 0 10px; color: var(--text-2); font-size: 13px; }
+    .state { color: var(--text-2); font-size: 13px; }
+
+    dialog { border: 1px solid var(--line); border-radius: var(--r-con); background: var(--surface); color: var(--text); width: min(520px, calc(100vw - 32px)); padding: 24px; box-shadow: 0 2px 2px rgba(0, 0, 0, .1), 0 8px 24px rgba(0, 0, 0, .1); }
+    dialog::backdrop { background: rgba(1, 18, 40, .4); }
+    dialog dt { font-size: 12px; color: var(--text-2); margin-top: 12px; font-weight: 600; }
+    dialog dd { margin: 2px 0 0; }
+
+    @media (max-width: 1180px) { .stage .wrap { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 960px) {
+      .cust { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .cust .phone { margin: 0 auto; }
+      .team { grid-template-columns: minmax(0, 1fr); }
+      .team .side-col { position: static; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      .stage .wrap { padding-top: 32px; padding-bottom: 32px; gap: 24px; }
+      .headline { font-size: 29px; line-height: 36px; }
+      .stat b { font-size: 29px; line-height: 36px; }
+      .story { padding: 16px; }
+      .phone { width: 100%; max-width: 360px; height: 700px; }
+      .topbar .actions { margin-left: 0; }
+      .topbar .sub { display: none; }
+      .flow-note { margin-left: 0; }
+      .flow-row { grid-template-columns: 1fr; }
+      .flow li { min-width: 52px; padding-right: 8px; font-size: 11px; }
+      .bar-row { grid-template-columns: minmax(0, 1fr); }
+      .bar-lab { grid-column: 1; }
+      .facts { grid-template-columns: 110px 1fr; }
+    }
   </style>
   <script>
-    // Live site only (*.vercel.app): the data comes from /api/data and usage goes to PostHog. Locally and in
-    // ./check.sh the same numbers come from data.json and nothing is tracked.
+    // Live site only (*.vercel.app): usage goes to PostHog. Locally and in ./check.sh nothing is tracked.
     const live = location.hostname.endsWith(".vercel.app");
-    // loadData() → {fetched_at, views: {name: rows}}. Data projects show fetched_at as "Data last updated".
-    window.loadData = () => (live ? fetch("/api/data").then((r) => (r.ok ? r.json() : Promise.reject())) : Promise.reject())
-      .catch(() => fetch("data.json").then((r) => r.json()));
-    // track("step_done", {step: "..."}): events are screen_viewed, step_done and feature_used.
     window.track = () => {};
     if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
       const s = document.createElement("script");
@@ -40,44 +250,419 @@
       };
       document.head.append(s);
     }
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
   </script>
 </head>
 <body>
-  <header>
-    <h1>When can I take my pension: a plain words SIPP screen</h1>
-    <button class="btn" id="about">About</button>
-    <button class="btn btn-blue" id="g-start">Guide me</button>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap">
+      <span class="mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#i-cal"/></svg></span>
+      <h1>When can I take my pension</h1>
+      <span class="sub">Product prototype for Fidelity International, synthetic data</span>
+      <div class="actions">
+        <button class="btn btn-accent" id="g-start">Guide me</button>
+        <button class="btn" id="about">About</button>
+        <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="false" aria-label="Dark theme"><span class="knob"></span></button></span>
+      </div>
+    </div>
   </header>
-  <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
-    </section>
-  </main>
+
+  <section class="stage" aria-label="The finding">
+    <div class="wrap">
+      <div>
+        <p class="kicker">SIPP pension page</p>
+        <h2 class="headline">Tell SIPP customers when they can take their money, in plain words</h2>
+        <p class="stat"><b id="st-num">60% fewer</b><span>pension-age calls within 7 days<small id="st-sub">40.6 to 16.4 per 1,000 viewers in a simulated A/B test on 12,000 synthetic customers</small></span></p>
+      </div>
+      <section class="story" aria-label="The problem and the fix">
+        <div class="flow-row">
+          <span class="flow-label">Today</span>
+          <ol class="flow">
+            <li>Opens the pension page</li><li>Sees "pension age 55" and a retirement age</li><li class="bad">Can't tell which date is theirs</li><li class="bad">Phones and waits in the queue</li><li class="bad">An agent explains the rule</li>
+          </ol>
+        </div>
+        <div class="flow-row">
+          <span class="flow-label fix">Fix</span>
+          <ol class="flow">
+            <li>Opens the pension page</li><li class="new">Their date, time left and why, in words</li><li>Date looks wrong? Books a callback</li><li class="good">Knows the date, no queue</li>
+          </ol>
+        </div>
+        <p class="flow-note">First version: the access date only. Compliance signs off every sentence before launch.</p>
+      </section>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="switchbar">
+      <div class="viewswitch">
+        <span class="side side-c on" data-view="cust">Customer view</span>
+        <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the Fidelity International team view"><span class="knob"></span></button>
+        <span class="side side-t" data-view="team">Fidelity International team view</span>
+      </div>
+      <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Try both displays inside the phone.</span></p>
+    </div>
+
+    <main>
+      <section class="cust" id="cust" aria-label="Customer view">
+        <div class="scenario">
+          <p class="tagline">Customer view</p>
+          <div>
+            <span class="lbl" id="mode-lbl">Pension page</span>
+            <div class="seg" role="radiogroup" aria-labelledby="mode-lbl">
+              <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's display</label>
+              <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">Plain words</label>
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="pick">Sample customer (synthetic)</label>
+            <select id="pick" disabled><option>Loading sample customers</option></select>
+          </div>
+          <dl class="facts" id="facts">
+            <dt>Born</dt><dd>&nbsp;</dd><dt>Age</dt><dd>&nbsp;</dd><dt>Retirement age</dt><dd>&nbsp;</dd><dt>Rule that applies</dt><dd>&nbsp;</dd>
+          </dl>
+          <div class="howto" id="howto" aria-live="polite"><b>How to try it</b><span id="howto-text">Loading the sample customers.</span></div>
+        </div>
+        <div class="phone" aria-label="Phone screen mock">
+          <div class="ph-status" aria-hidden="true"><span>09:41</span><span>4G 72%</span></div>
+          <div class="ph-bar"><img class="app-logo" src="logo.png" alt="Fidelity International" width="76" height="24"><button class="restart" id="restart">Start over</button></div>
+          <div class="ph-title" id="ph-title">My pension</div>
+          <div class="screen" id="screen"></div>
+          <div class="ph-nav" aria-hidden="true"><span>Home</span><span class="on">Accounts</span><span>Invest</span><span>Help</span></div>
+          <div id="sheet"></div>
+        </div>
+      </section>
+
+      <section class="team" id="team" aria-label="Fidelity International team view" hidden>
+        <div class="side-col panel">
+          <div class="panel-h"><h2>Test readout</h2><span class="meta">Today's display against plain words</span></div>
+          <div class="panel-b">
+            <fieldset>
+              <legend>Customers who viewed the page</legend>
+              <div class="chips" id="chips"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Count pension-age calls within</legend>
+              <div class="seg" id="days">
+                <input type="radio" name="days" id="d1" value="1"><label for="d1">1 day</label>
+                <input type="radio" name="days" id="d3" value="3"><label for="d3">3 days</label>
+                <input type="radio" name="days" id="d7" value="7" checked><label for="d7">7 days</label>
+                <input type="radio" name="days" id="d14" value="14"><label for="d14">14 days</label>
+              </div>
+            </fieldset>
+            <div class="metrics" id="metrics">
+              <div class="metric"><b>&nbsp;</b><span>&nbsp;</span></div><div class="metric"><b>&nbsp;</b><span>&nbsp;</span></div>
+              <div class="metric"><b>&nbsp;</b><span>&nbsp;</span></div><div class="metric"><b>&nbsp;</b><span>&nbsp;</span></div>
+              <div class="metric"><b>&nbsp;</b><span>&nbsp;</span></div>
+            </div>
+            <p class="src-note" id="src-note">Synthetic sample, not Fidelity International data.</p>
+          </div>
+        </div>
+
+        <div class="main-col">
+          <p class="tagline" style="margin:0">Fidelity International team view</p>
+          <div class="panel">
+            <div class="panel-h"><h2>Where plain words help most</h2><span class="meta">Pension-age calls per 1,000 viewers, by the rule that sets the date</span></div>
+            <div class="panel-b">
+              <div class="key"><span><i style="background:var(--today)"></i>Today's display</span><span><i style="background:var(--accent)"></i>Plain words</span></div>
+              <div class="bars" id="bars"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h2>Why these customers phone</h2><span class="meta">All calls in the test, both arms</span></div>
+            <table aria-label="Call reasons">
+              <thead><tr><th>Reason</th><th class="n">Calls</th><th class="n">Share</th><th class="n">Agent minutes</th></tr></thead>
+              <tbody id="reasons"><tr><td colspan="4" class="state">Loading call reasons</td></tr></tbody>
+            </table>
+          </div>
+          <div class="panel verify">
+            <div class="panel-h"><h2>Check the numbers</h2><span class="meta">SQL on Neon Postgres, CSVs in the repo</span></div>
+            <div class="panel-b">
+              <p>Fidelity International's call data is not public, so the test is simulated. These queries count it.</p>
+              <ul>
+                <li><a href="https://github.com/Aditya2705gupta/fidelity-international-when-can-i-take-my-pension-a-plain-words/blob/main/sql/queries.sql#L15-L30" target="_blank" rel="noopener">Calls per 1,000 viewers SQL</a> (the headline)</li>
+                <li><a href="https://github.com/Aditya2705gupta/fidelity-international-when-can-i-take-my-pension-a-plain-words/blob/main/sql/queries.sql#L32-L47" target="_blank" rel="noopener">Calls by segment SQL</a> (the bars)</li>
+                <li><a href="https://github.com/Aditya2705gupta/fidelity-international-when-can-i-take-my-pension-a-plain-words/blob/main/sql/queries.sql#L75-L92" target="_blank" rel="noopener">Agent and customer minutes SQL</a> (the hours)</li>
+                <li><a href="https://github.com/Aditya2705gupta/fidelity-international-when-can-i-take-my-pension-a-plain-words/blob/main/sql/queries.sql#L49-L61" target="_blank" rel="noopener">Days from view to call SQL</a> (why 7 days)</li>
+                <li><a href="https://github.com/Aditya2705gupta/fidelity-international-when-can-i-take-my-pension-a-plain-words/blob/main/sql/queries.sql#L63-L73" target="_blank" rel="noopener">Call reasons SQL</a> (the table)</li>
+                <li><a href="https://github.com/Aditya2705gupta/fidelity-international-when-can-i-take-my-pension-a-plain-words/blob/main/data/sipp_customers.csv" target="_blank" rel="noopener">sipp_customers.csv</a> (every viewer) and <a href="https://github.com/Aditya2705gupta/fidelity-international-when-can-i-take-my-pension-a-plain-words/blob/main/data/calls.csv" target="_blank" rel="noopener">calls.csv</a> (every call)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">When can I take my pension: a plain words SIPP screen</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:17px">When can I take my pension</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
+
   <script>
-    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = document.getElementById("intro");
+    const $ = (id) => document.getElementById(id);
+    const gbp = (v) => "£" + Math.round(v).toLocaleString("en-GB");
+    const fmt = (v, d = 0) => v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const longDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB");
+    const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function icon(name, cls = "i") { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); const u = document.createElementNS("http://www.w3.org/2000/svg", "use"); u.setAttribute("href", "#i-" + name); s.append(u); return s; }
+
+    const intro = $("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      $("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
+    $("about").onclick = () => intro.showModal();
 
+    // The words for each rule (labels shared by the facts box, the chips and the bars).
+    const SEG = {
+      now: { name: "Can take money now", rule: "Reached the minimum age" },
+      window: { name: "55, until 5 April 2028", rule: "Born 7 Apr 1971 to 5 Apr 1973" },
+      rises_57: { name: "Rises to 57", rule: "Turns 55 after 5 April 2028" },
+      protected: { name: "Protected at 55", rule: "Protected pension age" },
+    };
+    let D, ex, mode = "new", step = "start";
+
+    // ---------- Customer view: the phone ----------
+    function tip(text) { $("howto-text").textContent = text; }
+    const leftText = (e) => [e.years_left && plural(e.years_left, "year"), e.months_left && plural(e.months_left, "month")].filter(Boolean).join(" ") || "Less than a month";
+    function slots(asAt) {   // the next three working days after the sample date
+      const out = [], d = new Date(asAt + "T12:00:00");
+      while (out.length < 3) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) out.push(new Date(d)); }
+      return out.map((x, i) => `${x.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${["10:00 to 12:00", "14:00 to 16:00", "10:00 to 12:00"][i]}`);
+    }
+    function sheetOf(...kids) { const scrim = el("div", "scrim"), sheet = el("div", "sheet"); sheet.append(el("div", "grab"), ...kids); scrim.append(sheet); $("sheet").append(scrim); return sheet; }
+
+    function renderToday(s) {
+      $("ph-title").textContent = "My pension";
+      if (step === "queue") {
+        const c = el("div", "card center");
+        c.append(el("div", "tick bad"), el("h3", "", "You are in the queue"), el("div", "big", `About ${fmt(D.median_wait)} minutes`),
+          el("div", "muted", "Median phone wait in this sample. The agent will look up your date and explain the rule."));
+        c.firstChild.append(icon("clock"));
+        s.append(c);
+        tip('Stuck: the customer still doesn\'t know the date and now waits on the phone for someone to read it to them. Switch to "Plain words" to see the fix.');
+        return;
+      }
+      const c = el("div", "card legacy");
+      c.append(el("h3", "", "Self-Invested Personal Pension"), el("div", "muted", `Valuation at ${shortDate(ex.as_at)}`), el("div", "big", gbp(ex.balance_gbp)));
+      const rows = el("div", "rows");
+      const dob = ex.born.split(" ");
+      [["Normal minimum pension age", "55"], ["Selected retirement age", String(ex.selected_retirement_age)],
+        ["Selected retirement date", `${dob[0].slice(0, 3)} ${+dob[1] + ex.selected_retirement_age}`]].forEach(([k, v]) => rows.append(el("span", "", k), el("span", "v", v)));
+      c.append(rows);
+      const help = el("button", "cta ghost help" + (step === "start" ? " pulse" : ""), "Help");
+      help.onclick = () => { step = "help"; track("step_done", { step: "today_help" }); render(); };
+      s.append(c, help);
+      if (step === "start") { tip(`Today's display, reconstructed from the review. Three numbers and none of them says when this customer can take money (${longDate(ex.access_date)}). Tap "Help" in the phone.`); return; }
+      const call = el("button", "cta", "Call us"); call.prepend(icon("phone"));
+      call.onclick = () => { step = "queue"; track("step_done", { step: "today_call" }); render(); };
+      const close = el("button", "txtbtn", "Close"); close.onclick = () => { step = "start"; render(); };
+      sheetOf(el("h3", "", "Contact us"), el("div", "muted", "Questions about your pension? Call our helpline."), call, close);
+      tip('There is no answer in the app, only a phone number. Tap "Call us".');
+    }
+
+    function dateCard() {
+      const c = el("div", "card");
+      const open = ex.access_date <= ex.as_at;
+      if (ex.segment === "now") {
+        c.append(el("span", "pill green", "You can take money now"), el("div", "big", `Since ${longDate(ex.access_date)}`),
+          el("div", "muted", "You reached the minimum pension age of 55. Taking money is your choice and there is no deadline."));
+      } else if (ex.segment === "window") {
+        c.append(el("span", open ? "pill green" : "pill blue", open ? "You can take money now" : `${leftText(ex)} to go`),
+          el("div", "big", open ? `Until ${longDate(ex.window_closes)}` : `From ${longDate(ex.access_date)}`),
+          el("div", "muted", open ? "You are 55 or over, so you can take money now." : "That is your 55th birthday."));
+        const n = el("div", "note"); n.append(icon("alert"), el("span", "", `The age rises to 57 on 6 April 2028. If you have not taken any money by ${longDate(ex.window_closes)}, your next date is ${longDate(ex.at57)}, your 57th birthday.`));
+        c.append(n);
+      } else {
+        c.append(el("span", "pill blue", `${leftText(ex)} to go`), el("div", "big", `From ${longDate(ex.access_date)}`),
+          el("div", "muted", ex.segment === "protected" ? "That is your 55th birthday. Your plan has a protected pension age of 55, so the rise to 57 does not apply to you."
+            : "That is your 57th birthday. The minimum age rises from 55 to 57 on 6 April 2028, and you turn 55 after that."));
+      }
+      return c;
+    }
+
+    function renderNew(s) {
+      if (step === "booked") {
+        $("ph-title").textContent = "Callback booked";
+        const c = el("div", "card center"), t = el("div", "tick ok"); t.append(icon("check"));
+        c.append(t, el("h3", "", "We will call you"), el("div", "big", ex.slot), el("div", "muted", "No queue. The agent sees your date and how it was worked out before they call."));
+        s.append(c);
+        tip('Done in two taps, and the customer never waited on hold. Switch to "Today\'s display" to compare, or pick another sample customer.');
+        return;
+      }
+      $("ph-title").textContent = "When can I take money?";
+      s.append(dateCard());
+      const r = el("div", "card");
+      r.append(el("h3", "", "Not the same as your retirement age"),
+        el("div", "muted", `You chose ${ex.selected_retirement_age} as your retirement age. We use it to plan your investments. It does not change when you can take money.`));
+      const can = el("div", "card"), ul = el("ul", "can"), now = ex.access_date <= ex.as_at;
+      can.append(el("h3", "", now ? "What you can do" : "Until then"));
+      [[true, "Pay in and get tax relief"], [true, "Change your investments"], [true, "Transfer other pensions in"], [now, "Take money out"]].forEach(([ok, t]) => {
+        const li = el("li"); li.append(icon(ok ? "check" : "x", "i " + (ok ? "y" : "n")), el("span", "", ok ? t : `${t} (not yet)`)); ul.append(li);
+      });
+      can.append(ul);
+      const b = el("div", "card");
+      b.append(el("h3", "", "Your balance"), el("div", "big", gbp(ex.balance_gbp)), el("div", "muted", `Your investments and cash at ${longDate(ex.as_at)}.` +
+        (ex.pending_relief_gbp ? ` It does not yet include ${gbp(ex.pending_relief_gbp)} of tax relief we have claimed for you.` : "")));
+      const w = el("div", "card");
+      const cb = el("button", "cta callback" + (step === "start" ? " pulse" : ""), "Ask for a callback"); cb.prepend(icon("phone"));
+      cb.onclick = () => { step = "slot"; track("step_done", { step: "callback_opened" }); render(); };
+      w.append(el("h3", "", "Does this date look wrong?"), el("div", "muted", "For example if you have a protected pension age we don't know about."), cb);
+      cb.style.marginTop = "10px";
+      s.append(r, can, b, w);
+      if (step === "start") { tip('This is the plain words page for the same customer: the date, the time left and why. Scroll the phone, then tap "Ask for a callback".'); return; }
+      const opts = slots(ex.as_at), box = el("div", "", "");
+      box.style.cssText = "display:grid;gap:8px";
+      opts.forEach((o, i) => { const l = el("label", "slot"), inp = el("input"); inp.type = "radio"; inp.name = "slot"; inp.value = o; inp.checked = i === 0; l.append(inp, el("span", "", o)); box.append(l); });
+      const ok = el("button", "cta pulse", "Book callback");
+      ok.onclick = () => { ex.slot = box.querySelector("input:checked").value; step = "booked"; track("feature_used", { feature: "callback_booked", segment: ex.segment }); render(); };
+      const close = el("button", "txtbtn", "Not now"); close.onclick = () => { step = "start"; render(); };
+      sheetOf(el("h3", "", "Pick a time for your callback"), el("div", "muted", "A member of the team calls you. Your date is on their screen."), box, ok, close);
+      tip('Pick a time and tap "Book callback".');
+    }
+
+    function render() {
+      const s = $("screen"); s.innerHTML = ""; $("sheet").innerHTML = ""; s.scrollTop = 0;
+      if (ex) (mode === "today" ? renderToday : renderNew)(s);
+    }
+
+    function showExample(i) {
+      ex = D.examples[i]; step = "start";
+      const f = [["Born", ex.born], ["Age", `${ex.age} at ${shortDate(ex.as_at)}`], ["Retirement age", `${ex.selected_retirement_age} (chosen by the customer)`], ["Rule that applies", SEG[ex.segment].rule]];
+      $("facts").innerHTML = "";
+      f.forEach(([k, v]) => $("facts").append(el("dt", "", k), el("dd", "", v)));
+      render();
+    }
+    document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { mode = r.value; step = "start"; track("step_done", { step: `mode_${mode}` }); render(); }));
+    $("restart").onclick = () => { step = "start"; render(); };
+    $("pick").onchange = () => { showExample(+$("pick").value); track("step_done", { step: "sample_changed" }); };
+
+    // ---------- View and theme switches ----------
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Pick segments and a call window: every number recomputes." : "Try both displays inside the phone.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---------- Team view: the same sums as metrics() in sizing.py, from the day counts in sipp.json ----------
+    const days = () => +document.querySelector("input[name=days]:checked").value;
+    const picked = () => [...document.querySelectorAll("#chips input:checked")].map((c) => c.value);
+    function sums(segs, n) {
+      const out = {};
+      ["today", "plain_words"].forEach((arm) => {
+        let v = 0, calls = 0, handle = 0, wait = 0;
+        segs.forEach((s) => { const a = D.agg[s][arm]; v += a.viewers; a.days.slice(0, n).forEach(([c, h, w]) => { calls += c; handle += h; wait += w; }); });
+        out[arm] = { v, per1000: v ? 1000 * calls / v : 0, agent: v ? 1000 * handle / v : 0, cust: v ? 1000 * (handle + wait) / v : 0 };
+      });
+      return out;
+    }
+    function recompute() {
+      const segs = picked(), n = days(), m = $("metrics");
+      if (!segs.length) { m.innerHTML = '<p class="state" style="padding:12px 0">Pick at least one group of customers to see the readout.</p>'; drawBars(n); return; }
+      const r = sums(segs, n), t = r.today, p = r.plain_words, fewer = t.per1000 ? 100 * (1 - p.per1000 / t.per1000) : 0;
+      const rows = [[fmt(t.per1000, 1), `calls per 1,000 viewers with today's display, within ${plural(n, "day")}`, ""],
+        [fmt(p.per1000, 1), "calls per 1,000 viewers with plain words", ""],
+        [`${fmt(fewer)}%`, "fewer pension-age calls", fewer > 0 ? "up" : ""],
+        [fmt(10 * (t.agent - p.agent) / 60, 1), "agent hours saved per 10,000 viewers", ""],
+        [fmt(10 * (t.cust - p.cust) / 60, 1), "customer hours spared per 10,000 viewers (queue and call)", ""]];
+      m.innerHTML = "";
+      rows.forEach(([v, l, c]) => { const d = el("div", "metric"); d.append(el("b", c, v), el("span", "", l)); m.append(d); });
+      drawBars(n);
+    }
+    function drawBars(n) {
+      const box = $("bars"), segs = picked(), rows = Object.keys(SEG).map((s) => [s, sums([s], n)]);
+      const max = Math.max(...rows.map(([, r]) => Math.max(r.today.per1000, r.plain_words.per1000)), 1);
+      box.innerHTML = "";
+      rows.forEach(([s, r]) => {
+        const row = el("div", "bar-row" + (segs.includes(s) ? "" : " off")), name = el("div", "name", SEG[s].name);
+        name.append(el("small", "", `${fmt(r.today.v + r.plain_words.v)} viewers`));
+        const bar = el("div", "bar"), a = el("i", "t"), b = el("i", "p");
+        a.style.width = `${100 * r.today.per1000 / max}%`; b.style.width = `${100 * r.plain_words.per1000 / max}%`;
+        bar.append(a, b);
+        const small = r.today.v + r.plain_words.v < 500 ? ", too few viewers to tell" : "";
+        row.append(name, bar, el("div", "bar-lab", `${fmt(r.today.per1000, 1)} today, ${fmt(r.plain_words.per1000, 1)} with plain words${small}`));
+        box.append(row);
+      });
+    }
+
+    // ---------- Load the data ----------
+    function load() {
+      fetch("sipp.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
+        D = d;
+        const S = d.summary;
+        $("st-num").textContent = `${fmt(S.pct_fewer)}% fewer`;
+        $("st-sub").textContent = `${fmt(S.today.per_1000, 1)} to ${fmt(S.plain_words.per_1000, 1)} per 1,000 viewers in a simulated A/B test on ${fmt(d.viewers)} synthetic customers`;
+        $("pick").innerHTML = ""; $("pick").disabled = false;
+        d.examples.forEach((e, i) => $("pick").append(new Option(`Born ${e.born}: ${SEG[e.segment].name.toLowerCase()}`, i)));
+        const first = d.examples.findIndex((e) => e.segment === "rises_57");   // the case README and deck walk through
+        $("pick").value = first; showExample(first);
+        Object.entries(SEG).forEach(([k, v]) => {
+          const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = k; c.checked = true; c.id = "c-" + k;
+          c.onchange = () => { recompute(); track("step_done", { step: "segments_changed" }); };
+          l.append(c, el("span", "", v.name)); $("chips").append(l);
+        });
+        document.querySelectorAll("input[name=days]").forEach((r) => (r.onchange = () => { recompute(); track("step_done", { step: "days_changed" }); }));
+        $("reasons").innerHTML = "";
+        const names = { pension_age: "Pension age", withdrawal: "Taking money out", login: "Logging in", transfer: "Transfers", other: "Other" };
+        d.reasons.forEach((r) => {
+          const tr = el("tr", r.reason === "pension_age" ? "hl" : "");
+          tr.append(el("td", "", names[r.reason] || r.reason), el("td", "n", fmt(r.calls)), el("td", "n", `${fmt(r.pct, 1)}%`), el("td", "n", fmt(r.handle, 1)));
+          $("reasons").append(tr);
+        });
+        $("src-note").textContent = `Synthetic sample, not Fidelity International data: ${fmt(d.viewers)} SIPP customers who viewed the pension page over ${d.test_days} days, split at random between the two displays, and their ${fmt(d.calls)} calls. Call rates and the share each display prevents are my assumptions. A real test needs about ${fmt(d.sample_size_per_arm)} viewers per arm to detect a 20% drop.`;
+        recompute();
+      }).catch(() => { tip("Couldn't load sipp.json. Reload the page, or run python sizing.py to rebuild it."); });
+    }
+    load();
   </script>
   <script src="guide.js"></script>
   <script>
-    // Step-by-step guide ("Prototype page layout" item 8 in build_project.md): one step per tap of the main
-    // journey, then the view switch and "Check the numbers". See the top of guide.js for the step format.
+    // Step-by-step guide ("Prototype page layout" item 8): rings the next thing to tap.
     Guide.init({
-      reset: () => {},
-      steps: [],
+      reset: () => {
+        showView("cust"); $("m-new").checked = true; mode = "new";
+        const first = D ? D.examples.findIndex((e) => e.segment === "rises_57") : 0;
+        if (D) { $("pick").value = first; showExample(first); }
+        $("d7").checked = true; document.querySelectorAll("#chips input").forEach((c) => (c.checked = true)); if (D) recompute();
+      },
+      steps: [
+        { el: "#screen .callback", text: "Tap \"Ask for a callback\" in the phone", why: "The plain words page states the date, the time left and why. The callback is there if the date looks wrong.", done: () => step === "slot" || step === "booked" },
+        { el: "#sheet .cta", text: "Tap \"Book callback\"", why: "A person calls back with the date on their screen, so the customer never waits on hold.", done: () => step === "booked" },
+        { el: "label[for=m-today]", text: "Now tap \"Today's display\" to compare", why: "The same customer on a display reconstructed from the review.", done: () => mode === "today" },
+        { el: "#screen .help", text: "Tap \"Help\"", why: "Three numbers, and none of them is the date this customer can take money.", done: () => mode === "today" && step !== "start" },
+        { el: "#sheet .cta", text: "Tap \"Call us\"", why: "The only way to get the answer today is the phone queue.", done: () => mode === "today" && step === "queue" },
+        { el: "#viewtoggle", text: "Flip this switch to the Fidelity International team view", why: "The simulated A/B test behind the headline.", done: () => !$("team").hidden },
+        { el: "label[for=d3]", text: "Tap \"3 days\"", why: "Count only calls soon after viewing. Every number and bar recomputes.", done: () => days() !== 7 },
+        { el: ".verify", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
     });
   </script>
 </body>

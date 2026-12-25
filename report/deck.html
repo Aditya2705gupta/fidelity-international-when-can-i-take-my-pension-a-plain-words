@@ -7,37 +7,225 @@
     /* Product deck: 16:9 landscape slides, one point per slide. check.sh prints it to report/report.pdf. */
     @page { size: 13.333in 7.5in; margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1c1e21; }
+    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #0a1317; }
     section { width: 13.333in; height: 7.5in; padding: 0.7in 0.8in; page-break-after: always; overflow: hidden;
               display: flex; flex-direction: column; gap: 0.25in; }
     section:last-child { page-break-after: auto; }
-    h1 { font-size: 40px; margin: 0; line-height: 1.15; }
-    h2 { font-size: 30px; margin: 0; line-height: 1.2; }   /* the slide's point, as a full sentence */
-    .sub { color: #65676b; font-size: 18px; }
+    h1 { font-size: 40px; margin: 0; line-height: 1.15; font-weight: 600; }
+    h2 { font-size: 30px; margin: 0; line-height: 1.2; font-weight: 600; }
+    .sub { color: #445564; font-size: 18px; margin: 0; }
     .cols { display: flex; gap: 0.5in; flex: 1; min-height: 0; }
     .cols > * { flex: 1; min-width: 0; }
-    img { max-width: 100%; max-height: 4.6in; object-fit: contain; border: 1px solid #e4e6eb; border-radius: 8px; }
-    blockquote { margin: 0; padding-left: 16px; border-left: 3px solid #0866ff; color: #444; }
-    table { border-collapse: collapse; font-size: 17px; }
-    th, td { border-bottom: 1px solid #e4e6eb; padding: 6px 12px; text-align: left; }
-    footer { margin-top: auto; font-size: 13px; color: #65676b; }
+    footer { margin-top: auto; font-size: 13px; color: #445564; }
+    .big { font-size: 60px; font-weight: 600; line-height: 1; margin: 0 0 8px; color: #035a90; font-variant-numeric: tabular-nums; }
+    blockquote { margin: 0 0 22px; padding-left: 16px; border-left: 3px solid #035a90; font-size: 24px; }
+    blockquote cite { display: block; font-size: 15px; color: #445564; font-style: normal; margin-top: 6px; }
+    table { border-collapse: collapse; font-size: 18px; }
+    th, td { border-bottom: 1px solid #dde2e7; padding: 8px 14px; text-align: left; vertical-align: top; }
+    th { font-size: 15px; color: #445564; font-weight: 600; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    ol.why { margin: 0; padding-left: 26px; } ol.why li { margin-bottom: 14px; }
+    ol.why small { display: block; color: #445564; font-size: 15px; }
+    .bars { display: grid; grid-template-columns: 3in 1fr; gap: 10px 16px; align-items: center; font-size: 18px; }
+    .bars .pair { display: grid; gap: 4px; }
+    .bars i { display: block; height: 22px; border-radius: 0 4px 4px 0; font-style: normal; color: #fff; font-size: 14px; line-height: 22px; padding-left: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .bars i.t { background: #8592a0; } .bars i.p { background: #035a90; }
+    .bars small { display: block; color: #445564; font-size: 14px; }
+    .key { font-size: 15px; color: #445564; display: flex; gap: 20px; }
+    .key b { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .journey { display: flex; gap: 14px; align-items: stretch; }
+    .journey div { flex: 1; border: 1.5px solid #ccd3db; border-radius: 12px; padding: 14px; font-size: 18px; position: relative; }
+    .journey div b { display: block; font-size: 14px; color: #445564; margin-bottom: 6px; font-weight: 600; }
+    .journey div.bad { border-color: #b3112e; background: #fbe5e6; }
+    .journey div.good { border-color: #0d7a24; background: #dff2e3; }
+    .journey div.new { border-color: #035a90; background: #e1eef7; }
+    .journey small { display: block; color: #445564; font-size: 14px; margin-top: 6px; }
+    .rowlabel { font-size: 15px; font-weight: 600; color: #445564; margin: 6px 0 -6px; }
+    .phone { height: 5.4in; border: 1px solid #dde2e7; border-radius: 18px; }
+    .mock { width: 3.3in; border: 6px solid #0d0d0f; border-radius: 26px; padding: 16px; font-size: 15px; background: #f3f5f7; }
+    .mock .card { background: #fff; border: 1px solid #e3e7eb; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .mock .row { display: flex; justify-content: space-between; border-bottom: 1px solid #e3e7eb; padding: 6px 0; font-size: 13px; }
+    .mock .row:last-child { border-bottom: 0; }
+    .mock .v { font-size: 22px; font-weight: 600; color: #035a90; margin: 4px 0 8px; }
+    .mock .btn { border: 1px solid #035a90; color: #035a90; border-radius: 6px; text-align: center; padding: 8px; font-weight: 600; }
+    ul.parts { margin: 0; padding-left: 22px; font-size: 20px; } ul.parts li { margin-bottom: 12px; }
+    ul.parts small { display: block; color: #445564; font-size: 15px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3in; }
+    .kpis div { border-top: 3px solid #035a90; padding-top: 12px; }
+    .kpis p { margin: 0; font-size: 17px; }
   </style>
 </head>
 <body>
-  <!-- 10–12 slides. Headline = the point. Few words, one real screen or one chart per slide. -->
   <section>
-    <h1>When can I take my pension: a plain words SIPP screen</h1>
-    <p class="sub">An independent product case study on Fidelity International by Aditya Gupta, NSUT.</p>
-    <footer>Not affiliated with or endorsed by Fidelity International.</footer>
+    <h1>Tell SIPP customers when they can take their money, in plain words</h1>
+    <p class="sub">One screen with the date, the time left, why that date, what you can do before it, and a callback.<br>
+      An independent product case study on Fidelity International by Aditya Gupta, B.Tech, NSUT.</p>
+    <p class="big" style="margin-top:0.6in">40.6 to 16.4</p>
+    <p class="sub" style="font-size:22px;color:#0a1317">pension-age calls within 7 days per 1,000 customers who viewed the page, in a simulated A/B test</p>
+    <footer>Not affiliated with or endorsed by Fidelity International. All customer and call data is synthetic (12,000 simulated SIPP
+      customers); company facts and review quotes come from public sources listed in RESEARCH.md.</footer>
   </section>
-  <section><h2>REPLACE: the problem, in one sentence</h2></section>
-  <section><h2>REPLACE: who feels it</h2><!-- 2–3 real review quotes from RESEARCH.md, with sources --></section>
-  <section><h2>REPLACE: where it happens in the journey</h2><!-- real screens from report/screens/ --></section>
-  <section><h2>REPLACE: the root cause</h2><!-- the why chain, with evidence --></section>
-  <section><h2>REPLACE: the fix</h2><!-- one feature to add, change or remove; before and after --></section>
-  <section><h2>REPLACE: try the prototype</h2><!-- screenshot + live link --></section>
-  <section><h2>REPLACE: how we know it worked</h2><!-- success metric, guardrail, A/B plan, sizing from the code --></section>
-  <section><h2>REPLACE: risks and trade-offs</h2></section>
-  <section><h2>REPLACE: what I'd do next</h2><!-- and how I used AI, and how I checked it --></section>
+
+  <section>
+    <h2>Phone support is Fidelity's praised strength, and an unclear pension page sends more people to it</h2>
+    <div class="cols">
+      <div><p class="big">1.7 M</p><p>UK customers holding over £40 billion in ISAs, investment accounts and pensions.</p></div>
+      <div><p class="big">4.7</p><p>Trustpilot rating from 7,362 reviews. The recurring praise: patient, knowledgeable phone support.</p></div>
+      <div><p class="big">Queues</p><p>Trustpilot's summary also notes long phone queues and difficulty navigating online accounts.</p></div>
+    </div>
+    <footer>Sources: Trustpilot company page (www.trustpilot.com/review/www.fidelity.co.uk), as crawled Dec 2026, via RESEARCH.md.</footer>
+  </section>
+
+  <section>
+    <h2>The customer wants one date; the display makes them work it out, and it can read wrong</h2>
+    <div>
+      <blockquote>"highly misleading"<cite>Trustpilot reviewer, on the SIPP pension-age display (page 3)</cite></blockquote>
+      <blockquote>"the account display remains misleading"<cite>The same reviewer (Trustpilot, page 3)</cite></blockquote>
+      <blockquote>"great customer service, but badly let down by an antiquated platform"<cite>Trustpilot reviewer, Nov 2026 (page 3)</cite></blockquote>
+    </div>
+    <footer>Reviewer names left out. Quotes via RESEARCH.md (www.trustpilot.com/review/www.fidelity.co.uk?page=3).</footer>
+  </section>
+
+  <section>
+    <h2>Today the answer is one phone call away, never one screen away</h2>
+    <p class="rowlabel">Today</p>
+    <div class="journey">
+      <div><b>1</b>Opens the SIPP pension page</div>
+      <div><b>2</b>Sees a pension age and a retirement age<small>Neither is labelled as "your date"</small></div>
+      <div class="bad"><b>3</b>Can't tell which applies<small>"highly misleading"</small></div>
+      <div class="bad"><b>4</b>Phones and queues<small>16 min median wait in my sample</small></div>
+      <div class="bad"><b>5</b>An agent reads the rule out</div>
+    </div>
+    <p class="rowlabel">With plain words</p>
+    <div class="journey">
+      <div><b>1</b>Opens the SIPP pension page</div>
+      <div class="new"><b>2</b>Their date, time left and why, in words</div>
+      <div><b>3</b>Date looks wrong? Books a callback</div>
+      <div class="good"><b>4</b>Knows the date, no queue</div>
+    </div>
+    <footer>No phone walk-through was possible, so this journey is drawn from the Trustpilot review themes in RESEARCH.md, not from app screens.
+      The wait is a modelling assumption.</footer>
+  </section>
+
+  <section>
+    <h2>The root cause: the page shows rules, not the customer's own result</h2>
+    <ol class="why">
+      <li>Customers phone to ask when they can take money.<small>Trustpilot: long phone queues; the pension-age display is "misleading".</small></li>
+      <li>Because the page doesn't say "you can take money from [date]".<small>A scheme-wide "pension age" and a chosen retirement age sit side by side; the customer has to work out which applies.</small></li>
+      <li>Because the right date depends on the birth date, and the rule changes.<small>General UK rule: the minimum age rises from 55 to 57 on 6 April 2028; people born 7 Apr 1971 to 5 Apr 1973 get a window at 55 that closes; protected ages keep 55.</small></li>
+      <li>Because the date is worked out by an agent on the call, not by the platform.<small>So every customer in a tricky group needs a person, and the praised phone team absorbs it.</small></li>
+    </ol>
+    <footer>The UK rule is general public knowledge, not from RESEARCH.md; a compliance team must confirm the wording.</footer>
+  </section>
+
+  <section>
+    <h2>The 1971 to 1973 window group is 1 in 8 viewers and calls five times as often as those already past the date</h2>
+    <div class="bars">
+      <div>55, until 5 April 2028<small>1,430 viewers (11.9%)</small></div><div class="pair"><i class="t" style="width:100%">110.3</i></div>
+      <div>Protected at 55<small>238 viewers (2.0%)</small></div><div class="pair"><i class="t" style="width:47%">52.2</i></div>
+      <div>Rises to 57<small>4,381 viewers (36.5%)</small></div><div class="pair"><i class="t" style="width:39%">42.8</i></div>
+      <div>Can take money now<small>5,951 viewers (49.6%)</small></div><div class="pair"><i class="t" style="width:20%">21.9</i></div>
+    </div>
+    <p class="sub">Pension-age calls within 7 days per 1,000 viewers on today's display. 92.4% of these calls come within 7 days of viewing, 30.2% the same day.</p>
+    <footer>Synthetic sample: 12,000 SIPP customers over 28 days. Call rates by group are my assumptions. SQL: calls_by_segment and days_to_call in sql/queries.sql.</footer>
+  </section>
+
+  <section>
+    <h2>The fix: one screen that answers the question in the customer's own terms</h2>
+    <div class="cols" style="align-items:flex-start">
+      <div style="flex:0 0 3.6in">
+        <p class="rowlabel" style="margin-bottom:8px">Today (reconstructed from the review)</p>
+        <div class="mock">
+          <div class="card"><b>Self-Invested Personal Pension</b><div class="v">£366,990</div>
+            <div class="row"><span>Normal minimum pension age</span><b>55</b></div>
+            <div class="row"><span>Selected retirement age</span><b>65</b></div>
+            <div class="row"><span>Selected retirement date</span><b>Jul 2043</b></div></div>
+          <div class="btn">Help</div>
+        </div>
+      </div>
+      <div>
+        <p class="rowlabel" style="margin-bottom:12px">Plain words, for the same customer (born July 1978)</p>
+        <ul class="parts">
+          <li>"From 25 July 2035", with "8 years 8 months to go"<small>The date first, then the time left.</small></li>
+          <li>Why that date<small>"The minimum age rises from 55 to 57 on 6 April 2028, and you turn 55 after that."</small></li>
+          <li>"Not the same as your retirement age"<small>The chosen age plans investments; it doesn't change access.</small></li>
+          <li>What you can and can't do until then, and what the balance includes<small>Here: £200 of tax relief claimed but not yet added.</small></li>
+          <li>"Does this date look wrong? Ask for a callback"<small>Keeps the praised human support, without the queue.</small></li>
+        </ul>
+      </div>
+    </div>
+    <footer>Today's display is my reconstruction from the review wording, not a screenshot of Fidelity International's app.</footer>
+  </section>
+
+  <section>
+    <h2>The prototype: the same customer, both displays, and the team's readout behind it</h2>
+    <div class="cols" style="align-items:flex-start">
+      <img class="phone" src="screens/plain-words.png" alt="Plain words screen in the phone mock" style="flex:0 0 auto;width:auto">
+      <ul class="parts">
+        <li>Customer view: switch between "Today's display" and "Plain words" for five synthetic customers, one per rule.</li>
+        <li>"Ask for a callback", pick a slot, "Book callback": two taps, no queue.</li>
+        <li>Team view: pick customer groups and a call window (1, 3, 7 or 14 days); calls per 1,000, agent hours and customer hours recompute.</li>
+        <li>"Check the numbers" links each figure to its SQL lines and CSV file.</li>
+      </ul>
+    </div>
+    <footer>Static page (HTML and JavaScript), data from sizing.py. Fidelity International logo used only inside the phone mock.</footer>
+  </section>
+
+  <section>
+    <h2>In the simulated test, plain words cut pension-age calls by 60%</h2>
+    <div class="cols">
+      <div>
+        <div class="bars" style="grid-template-columns:2.2in 1fr">
+          <div>Today's display<small>5,954 viewers</small></div><div class="pair"><i class="t" style="width:100%">40.6 per 1,000</i></div>
+          <div>Plain words<small>6,046 viewers</small></div><div class="pair"><i class="p" style="width:40%">16.4</i></div>
+        </div>
+        <p class="sub" style="margin-top:24px">Difference 24.2 fewer per 1,000, 95% interval 18.3 to 30.2. Half of the remaining plain words callers (50 of 99) booked a callback instead of queueing.</p>
+      </div>
+      <div>
+        <p class="big">56.5</p><p>agent hours saved per 10,000 viewers</p>
+        <p class="big" style="margin-top:24px">165</p><p>customer hours spared per 10,000 viewers, in the queue and on the call</p>
+      </div>
+    </div>
+    <footer>Synthetic data. The share of calls the screen prevents is my assumption per group, so the size of the drop mirrors that assumption;
+      what the test shows is the method and the readout a real test would produce. SQL: pension_calls_per_1000, minutes_per_1000.</footer>
+  </section>
+
+  <section>
+    <h2>How to know it works: one success metric, one guardrail, one real A/B test</h2>
+    <div class="kpis">
+      <div><p><b>Success metric</b></p><p>Share of SIPP customers who view the page and don't call about pension age within 7 days.</p></div>
+      <div><p><b>Guardrail</b></p><p>Pension-age complaints and callbacks that end in "the date on screen was wrong" stay at zero.</p></div>
+      <div><p><b>A/B plan</b></p><p>50/50 on the pension page for 4 weeks; about 8,371 viewers per arm detects a 20% drop at 4% baseline. Ship if the whole 95% interval is a reduction.</p></div>
+    </div>
+    <table>
+      <tr><th>Test scenario</th><th class="n">Today</th><th class="n">Plain words</th><th>Decision</th></tr>
+      <tr><td>Everyone already past the date (born before 1966)</td><td class="n">17.9</td><td class="n">12.5</td><td>Small gain</td></tr>
+      <tr><td>The screen changes nothing</td><td class="n">40.8</td><td class="n">39.1</td><td>Interval includes zero: don't ship</td></tr>
+      <tr><td>Everyone waits for 57 (born 1974 to 1985)</td><td class="n">47.5</td><td class="n">17.7</td><td>Ship</td></tr>
+    </table>
+    <footer>Calls per 1,000 viewers within 7 days, from tests/test_project.py on regenerated synthetic data.</footer>
+  </section>
+
+  <section>
+    <h2>The main risk is a plain sentence that is legally wrong, so compliance owns the words</h2>
+    <ul class="parts">
+      <li>Trade-off: simpler wording must stay exact.<small>Every sentence goes through compliance review, which slows the first release. Worth it: a wrong date is worse than a confusing one.</small></li>
+      <li>Protected ages and transfers the platform doesn't know about.<small>The screen says so and offers the callback. In my sample the protected group (238 viewers) is too small to show a gain.</small></li>
+      <li>Fewer calls could hide unhappy customers.<small>Track callbacks and complaints next to calls, not calls alone.</small></li>
+      <li>Callbacks move work, they don't remove it.<small>Plan agent slots for the callback queue before launch.</small></li>
+    </ul>
+    <footer>Risks are my judgement as an outsider; they need checking with Fidelity International's product, CX and compliance teams.</footer>
+  </section>
+
+  <section>
+    <h2>What I'd do next</h2>
+    <ul class="parts">
+      <li>Read the real pension-age call reasons for one month.<small>Replace my assumed rates with the platform's own; the queries already fit that table shape.</small></li>
+      <li>Run the 4-week A/B test above with Global Platform Solutions product and CX.<small>Decision rule fixed before launch.</small></li>
+      <li>Then add a guided assistant in the style of Freya, the conversational agent India teams are building.<small>It answers only from the customer's own account facts and hands over to a person when unsure.</small></li>
+      <li>Reuse the screen for other dates customers misread: maturity, eligibility, transfer completion.</li>
+    </ul>
+    <footer>Freya is reported in RESEARCH.md (YourStory, Feb 2026). Prototype and code: see the README.</footer>
+  </section>
 </body>
 </html>

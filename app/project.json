@@ -1,0 +1,30 @@
+{
+  "track": "product",
+  "teardown": "none: Aditya skipped the phone walk-through (the app blocks debugging or he has no account); the journey comes from RESEARCH.md",
+  "dataSource": {
+    "kind": "synthetic",
+    "urls": [
+      "https://www.trustpilot.com/review/www.fidelity.co.uk",
+      "https://www.trustpilot.com/review/www.fidelity.co.uk?page=3"
+    ],
+    "why": "Fidelity International's SIPP and call data are private, so a 4-week A/B test on 12,000 synthetic SIPP customers is simulated; the complaint and the scale context come from its public Trustpilot page."
+  },
+  "title": "60% fewer pension-age calls with a plain words SIPP date screen",
+  "summary": "A Trustpilot reviewer called Fidelity International's SIPP pension-age display \"highly misleading\". I built a plain words screen that states the date a customer can take money, the time left and why, with a callback if it looks wrong. In a simulated A/B test on 12,000 synthetic customers, pension-age calls within 7 days fell from 40.6 to 16.4 per 1,000 viewers.",
+  "pitch": "A reviewer called your SIPP pension-age display \"highly misleading\". I prototyped a plain words date screen with a callback; in a simulated test on synthetic data, pension-age calls fell 60%, saving about 56 agent hours per 10,000 viewers.",
+  "headlineMetric": "Pension-age calls within 7 days: 40.6 to 16.4 per 1,000 viewers (synthetic A/B test)",
+  "skills": [
+    "SQL",
+    "Python",
+    "Product thinking",
+    "A/B test design",
+    "Customer empathy",
+    "Business analysis"
+  ],
+  "intro": {
+    "problem": "SIPP customers can't tell from the pension page when they can take their money, so they phone and wait.",
+    "evidence": "A Trustpilot reviewer called the SIPP pension-age display \"highly misleading\"; Trustpilot's summary also notes long phone queues.",
+    "solution": "One plain words screen: the access date, the time left, why that date, what you can do before it, and a callback.",
+    "tryFirst": "Tap \"Ask for a callback\" in the phone, then switch to \"Today's display\" to compare."
+  }
+}
