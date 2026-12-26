@@ -3,7 +3,7 @@
 An independent project on **Fidelity International**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by Fidelity International.
 
-**Live prototype:** {{LIVE_URL}}  |  **Deck:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://fidelity-international-when-can-i-t.vercel.app  |  **Deck:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data: 12,000 simulated SIPP customers and their calls, shaped to public facts. Findings are
 > illustrative, not the company's real numbers.
